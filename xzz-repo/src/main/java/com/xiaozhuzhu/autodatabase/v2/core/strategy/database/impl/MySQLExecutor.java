@@ -232,7 +232,7 @@ public class MySQLExecutor implements DatabaseSqlExecutor {
                     // 拼接索引类型SQL名字
                     sql.append("  ").append(indexSqlName).append(" ");
                     // 拼接索引名
-                    if (indexTypeEnum == IndexTypeEnum.UNION_UNIQUE_INDEX) {
+                    if (indexTypeEnum == IndexTypeEnum.UNION_UNIQUE_INDEX || indexTypeEnum == IndexTypeEnum.UNIQUE) {
                         // 唯一索引
                         sql.append("`").append(ukPrefix).append(indexName).append("` (");
                     } else if (indexTypeEnum == IndexTypeEnum.FULL_TEXT_INDEX) {
@@ -428,7 +428,7 @@ public class MySQLExecutor implements DatabaseSqlExecutor {
         // 拼接索引类型SQL名字
         indexSql.append("  ").append(indexSqlName).append(" ");
         // 拼接索引名
-        if (indexTypeEnum == IndexTypeEnum.UNION_UNIQUE_INDEX) {
+        if (indexTypeEnum == IndexTypeEnum.UNION_UNIQUE_INDEX || indexTypeEnum == IndexTypeEnum.UNIQUE) {
             // 唯一索引
             indexSql.append("`").append(ukPrefix).append(indexName).append("` (");
         } else if (indexTypeEnum == IndexTypeEnum.FULL_TEXT_INDEX) {
