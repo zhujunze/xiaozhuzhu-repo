@@ -1,5 +1,8 @@
 package com.xiaozhuzhu.autodatabase.v2.core.utils;
 
+import java.nio.charset.StandardCharsets;
+import java.util.zip.CRC32;
+
 /**
  * @author xiaozhuzhu
  * @version 1.0
@@ -36,7 +39,7 @@ public class StringUtils {
      */
     public static String bracketFormat(String str) {
         return str.replace("（", "(")
-                .replace("）", ")").trim();
+                .replace("）", ")");
     }
 
     /**
@@ -112,5 +115,26 @@ public class StringUtils {
             }
         }
         return count;
+    }
+
+
+    /**
+     * 生成索引名称 规则：小于50字符则直接返回，大于50字符则添加hash值
+     * @param attributeIndexString 索引字段字符串
+     * @return 索引名称
+     */
+    public static String buildIndexName(String attributeIndexString) {
+        String rawName = attributeIndexString.replace(",", "_");
+        // mysql最大标识符64，预留安全阈值设50
+        final int SAFE_MAX = 50;
+        if (rawName.length() <= SAFE_MAX) {
+            return rawName;
+        }
+        CRC32 crc32 = new CRC32();
+        crc32.update(attributeIndexString.getBytes(StandardCharsets.UTF_8));
+        String hashStr = String.valueOf(crc32.getValue());
+        // 截断，留出hash位置
+        String cut = rawName.substring(0, SAFE_MAX - hashStr.length() - 1);
+        return cut + "_" + hashStr;
     }
 }

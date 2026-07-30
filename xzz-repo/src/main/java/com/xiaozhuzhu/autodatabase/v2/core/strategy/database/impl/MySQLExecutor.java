@@ -204,7 +204,11 @@ public class MySQLExecutor implements DatabaseSqlExecutor {
                 sql.append(",\n");
 
                 // 获取索引前缀
-                String indexPrefix = database.getAutoDatabaseConfig().getIndexPrefix();
+                String idxPrefix = database.getAutoDatabaseConfig().getIdxPrefix();
+                // 获取唯一索引前缀
+                String ukPrefix = database.getAutoDatabaseConfig().getUkPrefix();
+                // 获取全文索引前缀
+                String ptPrefix = database.getAutoDatabaseConfig().getPtPrefix();
                 for (IndexDefinition index : indexList) {
                     // 索引名称
                     String indexName = index.getIndexName();
@@ -228,7 +232,17 @@ public class MySQLExecutor implements DatabaseSqlExecutor {
                     // 拼接索引类型SQL名字
                     sql.append("  ").append(indexSqlName).append(" ");
                     // 拼接索引名
-                    sql.append("`").append(indexPrefix).append(indexName).append("` (");
+                    if (indexTypeEnum == IndexTypeEnum.UNION_UNIQUE_INDEX) {
+                        // 唯一索引
+                        sql.append("`").append(ukPrefix).append(indexName).append("` (");
+                    } else if (indexTypeEnum == IndexTypeEnum.FULL_TEXT_INDEX) {
+                        // 全文索引
+                        sql.append("`").append(ptPrefix).append(indexName).append("` (");
+                    } else {
+                        // 普通索引
+                        sql.append("`").append(idxPrefix).append(indexName).append("` (");
+                    }
+
                     // 拼接索引字段
                     for (String indexField : indexFields) {
                         // 拼接索引字段
@@ -340,7 +354,7 @@ public class MySQLExecutor implements DatabaseSqlExecutor {
 
                         // 合成索引sql
                         for (IndexDefinition index : indexList) {
-                            indexSql.append(composeAddFieldIndexSql(database.getAutoDatabaseConfig().getIndexPrefix(), index));
+                            indexSql.append(composeAddFieldIndexSql(database, index));
                         }
                     }
                     // 合成字段sql
@@ -379,11 +393,18 @@ public class MySQLExecutor implements DatabaseSqlExecutor {
     /**
      * 合成索引sql
      *
-     * @param indexPrefix 索引名前缀
-     * @param index       索引描述
+     * @param database 数据库配置
+     * @param index    索引描述
      * @return 索引sql片段
      */
-    private String composeAddFieldIndexSql(String indexPrefix, IndexDefinition index) {
+    private String composeAddFieldIndexSql(DatabaseDefinition database, IndexDefinition index) {
+        // 获取索引前缀
+        String idxPrefix = database.getAutoDatabaseConfig().getIdxPrefix();
+        // 获取唯一索引前缀
+        String ukPrefix = database.getAutoDatabaseConfig().getUkPrefix();
+        // 获取全文索引前缀
+        String ptPrefix = database.getAutoDatabaseConfig().getPtPrefix();
+
         StringBuilder indexSql = new StringBuilder("  ADD");
         // 索引名称
         String indexName = index.getIndexName();
@@ -407,7 +428,17 @@ public class MySQLExecutor implements DatabaseSqlExecutor {
         // 拼接索引类型SQL名字
         indexSql.append("  ").append(indexSqlName).append(" ");
         // 拼接索引名
-        indexSql.append("`").append(indexPrefix).append(indexName).append("` (");
+        if (indexTypeEnum == IndexTypeEnum.UNION_UNIQUE_INDEX) {
+            // 唯一索引
+            indexSql.append("`").append(ukPrefix).append(indexName).append("` (");
+        } else if (indexTypeEnum == IndexTypeEnum.FULL_TEXT_INDEX) {
+            // 全文索引
+            indexSql.append("`").append(ptPrefix).append(indexName).append("` (");
+        } else {
+            // 普通索引
+            indexSql.append("`").append(idxPrefix).append(indexName).append("` (");
+        }
+
         // 拼接索引字段
         for (String indexField : indexFields) {
             // 拼接索引字段

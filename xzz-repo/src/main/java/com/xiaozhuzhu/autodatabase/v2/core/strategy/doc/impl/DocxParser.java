@@ -189,7 +189,7 @@ public class DocxParser implements DocumentParser {
             case UNIQUE:
                 // 创建索引对象
                 IndexDefinition uniqueIndex = IndexDefinition.builder()
-                        .indexName(fieldName + "_UNIQUE")
+                        .indexName(fieldName)
                         // 索引主字段
                         .indexPrimaryField(fieldName)
                         .method(IndexMethodEnum.BTREE)
@@ -215,8 +215,7 @@ public class DocxParser implements DocumentParser {
                         .build();
 
                 // 设置索引名
-
-                String indexNameUnion = attributeIndexString.replace(",", "_") + "_UNION";
+                String indexNameUnion = StringUtils.buildIndexName(attributeIndexString);
                 unionIndex.setIndexName(indexNameUnion);
 
                 // 设置索引字段
@@ -237,7 +236,7 @@ public class DocxParser implements DocumentParser {
                         .type(IndexTypeEnum.UNION_UNIQUE_INDEX)
                         .build();
                 // 设置索引名
-                String indexNameUnionUnique = attributeIndexString.replace(",", "_") + "_UNION_UNIQUE";
+                String indexNameUnionUnique = StringUtils.buildIndexName(attributeIndexString);
                 unionUniqueIndex.setIndexName(indexNameUnionUnique);
 
                 // 设置索引字段
@@ -257,7 +256,7 @@ public class DocxParser implements DocumentParser {
                         .type(IndexTypeEnum.FULL_TEXT_INDEX)
                         .build();
                 // 设置索引名
-                String indexNameFulltext = attributeIndexString.replace(",", "_") + "_FULLTEXT";
+                String indexNameFulltext = StringUtils.buildIndexName(attributeIndexString);
                 fulltextIndex.setIndexName(indexNameFulltext);
 
                 // 设置索引字段
@@ -339,13 +338,13 @@ public class DocxParser implements DocumentParser {
         // 字段名
         String fieldName = cells.get(0).getText().trim();
         // 字段类型描述
-        String fieldTypeString = cells.get(1).getText();
+        String fieldTypeString = cells.get(1).getText().trim();
         // 默认值
-        String defaultValue = cells.get(2).getText();
+        String defaultValue = cells.get(2).getText().trim();
         // 属性描述
-        String attributeString = cells.get(3).getText();
+        String attributeString = cells.get(3).getText().trim();
         // 字段注释
-        String fieldComment = cells.get(4).getText();
+        String fieldComment = cells.get(4).getText().trim();
 
         // 字段名、字段类型、字段注释为必填项
         if (StringUtils.isEmpty(fieldName) || StringUtils.isEmpty(fieldTypeString) || StringUtils.isEmpty(fieldComment)) {
@@ -358,8 +357,8 @@ public class DocxParser implements DocumentParser {
         }
 
         // 设置字段名、字段描述
-        field.setName(fieldName.trim());
-        field.setComment(fieldComment.trim());
+        field.setName(fieldName);
+        field.setComment(fieldComment.replaceAll("[\\r\\n]", ""));
 
         // 解析字段描述、默认值
         fieldTypeString = StringUtils.bracketFormat(fieldTypeString);

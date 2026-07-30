@@ -51,7 +51,17 @@ public class AutoDatabaseConfig {
     /**
      * 索引前缀
      */
-    private String indexPrefix;
+    private String idxPrefix = "idx_";
+
+    /**
+     * 唯一索引前缀
+     */
+    private String ukPrefix = "uk_";
+
+    /**
+     * 全文索引前缀
+     */
+    private String ptPrefix = "pt_";
 
 
 }
