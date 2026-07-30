@@ -19,9 +19,9 @@
 
 ### 2. 本地推送到 GitHub
 
-在项目根目录 `d:\sowftware\info\xiaozhuzhu-repo` 下执行：
+在项目根目录下执行：
 
-```bash
+```powershell
 # 初始化 Git（如果尚未初始化）
 git init
 
@@ -41,69 +41,46 @@ git push -u origin main
 
 ---
 
-## 二、其他项目引用本仓库
+## 二、发布新版本
 
-有两种方式可以让其他项目使用本仓库中的依赖：
+### 使用发布脚本（推荐）
 
-### 方式一：使用 JitPack（推荐，最简单）
+在项目根目录下执行，只需传入版本号即可：
 
-[JitPack](https://jitpack.io) 可以直接从 GitHub 仓库构建 Maven 依赖，无需额外配置。
-
-**1. 在本仓库根目录确保有 `pom.xml`，然后打 Tag 发布版本：**
-
-```bash
-git tag v1.0.1
-git push origin v1.0.1
+```powershell
+.\deploy.ps1 -Version 1.0.2
 ```
 
-**2. 在其他项目的 `pom.xml` 中添加仓库和依赖：**
+脚本会自动完成：更新版本号 → 构建 → 发布到本地仓库目录 → 提交并推送到 GitHub
 
-```xml
-<repositories>
-    <repository>
-        <id>jitpack.io</id>
-        <url>https://jitpack.io</url>
-    </repository>
-</repositories>
+### 手动发布
 
-<dependencies>
-    <dependency>
-        <groupId>com.github.<YOUR_GITHUB_USERNAME></groupId>
-        <artifactId>xiaozhuzhu-repo</artifactId>
-        <version>v1.0.1</version>
-    </dependency>
-</dependencies>
-```
+如果不想用脚本，也可以手动执行：
 
-> 将 `<YOUR_GITHUB_USERNAME>` 替换为你的 GitHub 用户名。
+```powershell
+cd xzz-repo
 
----
+# 1. 更新版本号
+mvn versions:set -DnewVersion=1.0.2 -DgenerateBackupPoms=false
 
-### 方式二：使用 GitHub 原始地址作为 Maven 仓库
+# 2. 构建
+mvn clean package -DskipTests
 
-直接通过 GitHub 仓库的 raw 地址引用已构建好的 jar。
+# 3. 发布到本地仓库目录
+mvn deploy:deploy-file -DgroupId=com.xiaozhuzhu -DartifactId=xzz-repo -Dversion=1.0.2 -Dpackaging=jar -Dfile=target/xzz-repo-1.0.2.jar -DgeneratePom=true "-Durl=file:../xiaozhuzhu-repo-local" -DrepositoryId=local
 
-**1. 确保 `xiaozhuzhu-repo-local` 目录已推送到 GitHub：**
-
-```bash
-# 先将本地仓库目录发布到项目根目录下
-mvn deploy:deploy-file \
-  -DgroupId=com.xiaozhuzhu \
-  -DartifactId=xzz-repo \
-  -Dversion=1.0.1 \
-  -Dpackaging=jar \
-  -Dfile=xzz-repo/target/xzz-repo-1.0.1.jar \
-  -DgeneratePom=true \
-  -Durl=file://D:/sowftware/info/xiaozhuzhu-repo/xiaozhuzhu-repo-local \
-  -DrepositoryId=local
-
-# 提交并推送
-git add xiaozhuzhu-repo-local/
-git commit -m "Deploy xzz-repo 1.0.1"
+# 4. 提交并推送
+cd ..
+git add .
+git commit -m "Deploy xzz-repo 1.0.2"
 git push origin main
 ```
 
-**2. 在其他项目的 `pom.xml` 中添加仓库：**
+---
+
+## 三、其他项目引用
+
+在其他项目的 `pom.xml` 中添加：
 
 ```xml
 <repositories>
@@ -117,99 +94,12 @@ git push origin main
     <dependency>
         <groupId>com.xiaozhuzhu</groupId>
         <artifactId>xzz-repo</artifactId>
-        <version>1.0.1</version>
+        <version>1.0.2</version>
     </dependency>
 </dependencies>
 ```
 
----
-
-### 方式三：使用 GitHub Packages
-
-**1. 在 GitHub 仓库中创建 Package（通过 GitHub Actions 自动发布）：**
-
-在项目根目录创建 `.github/workflows/maven-publish.yml`：
-
-```yaml
-name: Maven Package
-
-on:
-  release:
-    types: [created]
-
-jobs:
-  publish:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          java-version: '8'
-          distribution: 'temurin'
-      - name: Publish to GitHub Packages
-        run: mvn deploy
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-```
-
-**2. 在 `xzz-repo/pom.xml` 中配置 distributionManagement：**
-
-```xml
-<distributionManagement>
-    <repository>
-        <id>github</id>
-        <name>GitHub Packages</name>
-        <url>https://maven.pkg.github.com/<YOUR_GITHUB_USERNAME>/xiaozhuzhu-repo</url>
-    </repository>
-</distributionManagement>
-```
-
-**3. 在其他项目中引用：**
-
-```xml
-<repositories>
-    <repository>
-        <id>github</id>
-        <url>https://maven.pkg.github.com/<YOUR_GITHUB_USERNAME>/xiaozhuzhu-repo</url>
-    </repository>
-</repositories>
-```
-
-> **注意**：使用 GitHub Packages 时，其他项目需要在 `~/.m2/settings.xml` 中配置 GitHub Token 进行认证。
-
----
-
-## 三、发布新版本流程
-
-```bash
-# 1. 构建新版本
-cd xzz-repo
-mvn clean package
-
-# 2. 发布到本地仓库目录
-mvn deploy:deploy-file \
-  -DgroupId=com.xiaozhuzhu \
-  -DartifactId=xzz-repo \
-  -Dversion=<NEW_VERSION> \
-  -Dpackaging=jar \
-  -Dfile=target/xzz-repo-<NEW_VERSION>.jar \
-  -DgeneratePom=true \
-  -Durl=file://D:/sowftware/info/xiaozhuzhu-repo/xiaozhuzhu-repo-local \
-  -DrepositoryId=local
-
-# 3. 提交并推送
-cd ..
-git add .
-git commit -m "Release xzz-repo <NEW_VERSION>"
-git push origin main
-
-# 4.（如使用 JitPack）打 Tag
-git tag v<NEW_VERSION>
-git push origin v<NEW_VERSION>
-```
+> 将 `<YOUR_GITHUB_USERNAME>` 替换为你的 GitHub 用户名，`version` 替换为你需要的版本号。
 
 ---
 
@@ -220,9 +110,12 @@ xiaozhuzhu-repo-local/
 └─ com/
    └─ xiaozhuzhu/
       └─ xzz-repo/
-         └─ 1.0.1/
-            ├─ xzz-repo-1.0.1.jar
-            └─ xzz-repo-1.0.1.pom
+         ├─ 1.0.1/
+         │  ├─ xzz-repo-1.0.1.jar
+         │  └─ xzz-repo-1.0.1.pom
+         └─ 1.0.2/
+            ├─ xzz-repo-1.0.2.jar
+            └─ xzz-repo-1.0.2.pom
 ```
 
 - **jar**：库文件
