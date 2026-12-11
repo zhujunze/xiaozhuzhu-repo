@@ -23,6 +23,7 @@ public class FieldTypePaserFactory {
     private static final TextFieldTypeParser textFieldTypeParser = new TextFieldTypeParser();
     private static final LongtextFieldTypeParser longtextFieldTypeParser = new LongtextFieldTypeParser();
     private static final DateFieldTypeParser dateFieldTypeParser = new DateFieldTypeParser();
+    private static final TimeFieldTypeParser timeFieldTypeParser = new TimeFieldTypeParser();
     private static final DatetimeFieldTypeParser datetimeFieldTypeParser = new DatetimeFieldTypeParser();
     private static final JsonFieldTypeParser jsonFieldTypeParser = new JsonFieldTypeParser();
 
@@ -70,6 +71,9 @@ public class FieldTypePaserFactory {
                 break;
             case DATE:
                 fieldTypePaser = dateFieldTypeParser;
+                break;
+            case TIME:
+                fieldTypePaser = timeFieldTypeParser;
                 break;
             case DATETIME:
                 fieldTypePaser = datetimeFieldTypeParser;

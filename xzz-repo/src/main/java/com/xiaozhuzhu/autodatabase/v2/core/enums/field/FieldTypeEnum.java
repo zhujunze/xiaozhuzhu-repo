@@ -23,6 +23,7 @@ public enum FieldTypeEnum {
     LONGTEXT("longtext", "存储非常长的文本"),
     JSON("json", "Json格式的数据"),
     DATE("date", "存储日期信息"),
+    TIME("time", "存储时间信息"),
     DATETIME("datetime", "存储日期和时间的详细记录"),
     ;
 
