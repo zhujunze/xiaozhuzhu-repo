@@ -48,7 +48,7 @@ git push -u origin main
 在项目根目录下执行，只需传入版本号即可：
 
 ```powershell
-.\deploy.ps1 -Version 1.0.2
+.\deploy.ps1 -Version 1.0.3
 ```
 
 脚本会自动完成：更新版本号 → 构建 → 发布到本地仓库目录 → 提交并推送到 GitHub
@@ -61,18 +61,18 @@ git push -u origin main
 cd xzz-repo
 
 # 1. 更新版本号
-mvn versions:set -DnewVersion=1.0.2 -DgenerateBackupPoms=false
+mvn versions:set -DnewVersion=1.0.3 -DgenerateBackupPoms=false
 
 # 2. 构建
 mvn clean package -DskipTests
 
 # 3. 发布到本地仓库目录
-mvn deploy:deploy-file -DgroupId=com.xiaozhuzhu -DartifactId=xzz-repo -Dversion=1.0.2 -Dpackaging=jar -Dfile=target/xzz-repo-1.0.2.jar -DgeneratePom=true "-Durl=file:../xiaozhuzhu-repo-local" -DrepositoryId=local
+mvn deploy:deploy-file -DgroupId=com.xiaozhuzhu -DartifactId=xzz-repo -Dversion=1.0.3 -Dpackaging=jar -Dfile=target/xzz-repo-1.0.3.jar -DgeneratePom=true "-Durl=file:../xiaozhuzhu-repo-local" -DrepositoryId=local
 
 # 4. 提交并推送
 cd ..
 git add .
-git commit -m "Deploy xzz-repo 1.0.2"
+git commit -m "Deploy xzz-repo 1.0.3"
 git push origin main
 ```
 
